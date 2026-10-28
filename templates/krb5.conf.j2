@@ -1,4 +1,5 @@
-{% set domain=(inventory_hostname | split("."))[1:] | join(".") %}
+{# short inventory names (e.g. "host1") have no domain part; fall back to the host's own #}
+{% set domain=((inventory_hostname | split("."))[1:] | join(".")) or ansible_facts['domain'] | default("") %}
 includedir /etc/krb5.conf.d/
 
 [libdefaults]
@@ -28,8 +29,10 @@ includedir /etc/krb5.conf.d/
   }
 
 [domain_realm]
+{% if domain %}
   .{{ domain }} = {{ auth_sssd_realm }}
   {{ domain }} = {{ auth_sssd_realm }}
+{% endif %}
 {% if domain != auth_sssd_domain %}
   {{ auth_sssd_domain }} = {{ auth_sssd_realm }}
   .{{ auth_sssd_domain }} = {{ auth_sssd_realm }}
